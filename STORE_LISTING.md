@@ -1,10 +1,10 @@
-# Google Play Console Store Listing Guide — PicoPlay
+# Google Play Console Store Listing Guide | PicoPlay
 
 This document contains all ready-to-paste fields, assets, and compliance questionnaire answers required to publish **PicoPlay** (`com.birth1mark.picoplay`) on Google Play Console.
 
 ---
 
-## 1. App Details (English — `en-US`)
+## 1. App Details (English, `en-US`)
 
 - **App Name (max 30 chars):**
   `PicoPlay - 8-Bit Retro Arcade` *(29 characters)*
@@ -21,7 +21,7 @@ This document contains all ready-to-paste fields, assets, and compliance questio
   • Built-In Starter Arcade Library: Jump straight into pre-installed open-source 8-bit classics right out of the box.
   • Import Any .P8 or .P8.PNG Cartridge: Tap [+CART] or [OPEN] to load your own ".p8" source cartridges or ".p8.png" image cartridges directly from your device storage.
   • Pocket Touch Gamepad: Responsive multi-touch Virtual Thumb Joystick and O/X arcade buttons designed for both Portrait and Landscape play.
-  • Automatic Bluetooth & USB Controller Support: Connect any Xbox, PlayStation DualShock/DualSense, 8BitDo, or built-in handheld controller—the on-screen touch overlay hides automatically when a physical controller is pressed.
+  • Automatic Bluetooth & USB Controller Support: Connect any Xbox, PlayStation DualShock/DualSense, 8BitDo, or built-in handheld controller: the on-screen touch overlay hides automatically when a physical controller is pressed.
   • Authentic 60 FPS Native C++ Engine: Powered by SDL2 and OpenGL ES 2.0 with integer pixel-perfect scaling and 16KB memory page alignment for Android 15+.
   • 100% Offline & Private: No ads, no tracking, no analytics, and no internet connection required.
 
@@ -31,10 +31,10 @@ This document contains all ready-to-paste fields, assets, and compliance questio
 
 ---
 
-## 2. Detalhes da Aplicação (Português — `pt-PT`)
+## 2. Detalhes da Aplicação (Português, `pt-PT`)
 
 - **Nome da aplicação (máx. 30 carateres):**
-  `PicoPlay — Arcade Retro 8-Bit` *(29 carateres)*
+  `PicoPlay: Arcade Retro 8-Bit` *(29 carateres)*
 - **Descrição breve (máx. 80 carateres):**
   `Corre cartuchos 8-bit 128x128 com comando tátil de bolso e Bluetooth.` *(70 carateres)*
 - **Descrição completa (máx. 4000 carateres):**

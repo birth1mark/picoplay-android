@@ -1,4 +1,4 @@
-# Legal Information & Disclaimers — PicoPlay Android
+# Legal Information & Disclaimers | PicoPlay Android
 
 ## 1. Non-Affiliation & Trademarks
 

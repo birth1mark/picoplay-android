@@ -1,4 +1,4 @@
-# PicoPlay Android — Agent & Development Guidelines
+# PicoPlay Android | Agent & Development Guidelines
 
 ## 📌 Regra de Ouro: Sincronização Obrigatória em Atualizações
 Todas as atualizações, novos lançamentos, bump de versões ou alterações de funcionalidades têm **obrigatoriamente** de atualizar e sincronizar a tríade:
