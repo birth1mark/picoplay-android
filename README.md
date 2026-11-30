@@ -160,5 +160,5 @@ tools/preview/preview_chassis --interactive
 ---
 
 <div align="center">
-  Crafted with ❤️ for the retro gaming community by <a href="https://github.com/birth1mark">birth1mark</a> • <a href="https://birth1mark.com/">birth1mark.com</a> • <a href="mailto:hi@birth1mark.com">hi@birth1mark.com</a> • <a href="https://donate.stripe.com/14AfZh8sC6bagMa0dte3e00">☕ Buy me a coffee</a>
+  Crafted with ❤️ for the retro gaming community by <a href="https://github.com/birth1mark">birth1mark</a> • <a href="https://birth1mark.com/">birth1mark.com</a> • <a href="https://donate.stripe.com/14AfZh8sC6bagMa0dte3e00">☕ Buy me a coffee</a>
 </div>
