@@ -114,6 +114,43 @@
       color: var(--text-muted);
       text-align: center;
     }
+    .contact-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .contact-btn:hover {
+      text-decoration: underline;
+    }
+    .contact-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+    #contact-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      background: #f0f6fc;
+      color: #0d1117;
+      border: 1px solid var(--accent);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #contact-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -166,7 +203,7 @@
 
     <section>
       <h2>7. Contact Information</h2>
-      <p>If you have any questions or inquiries regarding this Privacy Policy, you may contact the developer via <a href="mailto:hi@birth1mark.com">hi@birth1mark.com</a>, <a href="https://birth1mark.com/" target="_blank" rel="noopener">birth1mark.com</a>, or the official project repository issue tracker at:</p>
+      <p>If you have any questions or inquiries regarding this Privacy Policy, you may contact the developer via <button type="button" class="contact-btn" data-contact>email (copy)</button>, <a href="https://birth1mark.com/" target="_blank" rel="noopener">birth1mark.com</a>, or the official project repository issue tracker at:</p>
       <p><a href="https://github.com/birth1mark/picoplay-android/issues" target="_blank" rel="noopener">https://github.com/birth1mark/picoplay-android/issues</a></p>
     </section>
 
@@ -174,5 +211,39 @@
       &copy; 2026 birth1mark &bull; PicoPlay Android &bull; All Rights Reserved
     </footer>
   </div>
+  <script>
+    (() => {
+      const decodeEmail = () =>
+        atob("aGk=") + String.fromCharCode(64) + atob("YmlydGgxbWFyay5jb20=");
+
+      const showToast = (msg) => {
+        let toast = document.getElementById("contact-toast");
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.id = "contact-toast";
+          toast.setAttribute("role", "status");
+          toast.setAttribute("aria-live", "polite");
+          document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+      };
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-contact]");
+        if (!btn) return;
+        const addr = decodeEmail();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(addr).then(
+            () => showToast("Email copied: " + addr),
+            () => {}
+          );
+        }
+        window.location.href = atob("bWFpbHRvOg==") + addr;
+      });
+    })();
+  </script>
 </body>
 </html>
