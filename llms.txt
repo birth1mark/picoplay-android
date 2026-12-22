@@ -1,0 +1,24 @@
+# PicoPlay Android
+
+> Native C++17 PICO-8 cartridge player (`.p8` and `.p8.png`) for Android 7.0 through Android 16 (API 24-36), built on Fake-08, SDL2, and OpenSL ES by birth1mark.
+
+## Technical Summary
+- Latest version: v1.0.3 (versionCode 103)
+- Engine: Fake-08 + z8lua + SDL2 + OpenSL ES, 128x128 at 60 FPS
+- ABIs & Compliance: `arm64-v8a` and `x86_64`, compiled with Android NDK 27.1.12297006, Target SDK 36, 16KB ELF page alignment (`0x4000`)
+- Controls: Anchored virtual thumbstick with 8-way cardinal gating, `[O]`/`[X]` buttons isolated from virtual mouse input in MAX mode, and native `SDL_GameController` support with per-device multi-controller isolation and raw joystick fallback
+- Cartridge Loading: Android Storage Access Framework (SAF) importer (`[+CART]`) with zero broad storage permissions
+
+## Editions
+- Play Store Edition (`com.birth1mark.picoplay`): Clean open-source starter cartridge + SAF importer, zero network permissions, live on Google Play
+- Full Edition (`com.birth1mark.picoplay.full`): Starter cartridges + in-app BBS Arcade Store, distributed on GitHub Releases and itch.io
+
+## Canonical Links
+- Website: https://birth1mark.github.io/picoplay-android/
+- Google Play: https://play.google.com/store/apps/details?id=com.birth1mark.picoplay
+- itch.io: https://birth1mark.itch.io/picoplay
+- Repository: https://github.com/birth1mark/picoplay-android
+- Releases: https://github.com/birth1mark/picoplay-android/releases
+- Privacy Policy: https://birth1mark.github.io/picoplay-android/privacy.html
+- License: https://github.com/birth1mark/picoplay-android/blob/main/LICENSE.MD
+- Author Hub: https://birth1mark.com/

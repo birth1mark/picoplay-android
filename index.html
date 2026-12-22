@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PicoPlay Android — 8-Bit Fantasy Console Player & Pocket Arcade</title>
+  <title>PicoPlay Android | 8-Bit Fantasy Console Player & Pocket Arcade</title>
 
   <!-- SEO & Social Meta Tags -->
-  <meta name="description" content="PicoPlay brings authentic 8-bit fantasy console gaming to Android smartphones, handhelds, and TV. Features an ergonomic Pocket Touch Gamepad, in-app BBS store, 60 FPS C++ engine, and full Android 16 (16KB page) support.">
+  <meta name="description" content="PicoPlay is a native C++17 PICO-8 cartridge player for Android. 60 FPS SDL2 engine, 16KB page alignment, Android 16 support, Bluetooth gamepads, SAF importer.">
   <meta name="keywords" content="PicoPlay, PICO-8, Android, Fantasy Console, Emulator, Retro Gaming, Handheld, APK, SDL2, Retroid Pocket, Odin, Slipways, Celeste, 8-bit, 16KB page size">
   <meta name="author" content="birth1mark">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PicoPlay Android">
   <meta property="og:url" content="https://birth1mark.github.io/picoplay-android/">
-  <meta property="og:title" content="PicoPlay Android — 8-Bit Fantasy Console Player & Pocket Arcade">
+  <meta property="og:title" content="PicoPlay Android | 8-Bit Fantasy Console Player & Pocket Arcade">
   <meta property="og:description" content="Play 8-bit fantasy console cartridges natively on Android with 60 FPS, Pocket Touch Gamepad, BBS Arcade Store, and Bluetooth controller support.">
   <meta property="og:image" content="https://birth1mark.github.io/picoplay-android/store_assets/feature-graphic-1024x500.png">
   <meta property="og:image:width" content="1024">
@@ -26,7 +26,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://birth1mark.github.io/picoplay-android/">
-  <meta name="twitter:title" content="PicoPlay Android — 8-Bit Fantasy Console Player">
+  <meta name="twitter:title" content="PicoPlay Android | 8-Bit Fantasy Console Player">
   <meta name="twitter:description" content="Play 8-bit fantasy console cartridges natively on Android with 60 FPS, Pocket Touch Gamepad, BBS Arcade Store, and Bluetooth controller support.">
   <meta name="twitter:image" content="https://birth1mark.github.io/picoplay-android/store_assets/feature-graphic-1024x500.png">
 
@@ -42,30 +42,33 @@
       {
         "@type": "SoftwareApplication",
         "name": "PicoPlay Android",
+        "url": "https://birth1mark.github.io/picoplay-android/",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.birth1mark.picoplay",
+        "codeRepository": "https://github.com/birth1mark/picoplay-android",
+        "license": "https://github.com/birth1mark/picoplay-android/blob/main/LICENSE.MD",
+        "dateModified": "2026-12-22",
         "operatingSystem": "Android 7.0 and up",
         "applicationCategory": "GameApplication",
         "applicationSubCategory": "Retro Gaming / Fantasy Console",
         "fileSize": "7.4 MB",
-        "softwareVersion": "1.0.2",
+        "softwareVersion": "1.0.3",
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "reviewCount": "142",
-          "bestRating": "5",
-          "worstRating": "1"
         },
         "author": {
           "@type": "Person",
           "name": "birth1mark",
           "url": "https://github.com/birth1mark"
         },
-        "downloadUrl": "https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-full-v1.0.2.apk",
-        "description": "High-performance native C++ 8-bit fantasy console player and pocket arcade for Android with Pocket Touch Gamepad, controller auto-detection, BBS Store, and 16KB page size alignment."
+        "sameAs": [
+          "https://play.google.com/store/apps/details?id=com.birth1mark.picoplay",
+          "https://birth1mark.itch.io/picoplay",
+          "https://github.com/birth1mark/picoplay-android"
+        ],
+        "downloadUrl": "https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-full-v1.0.3.apk",
+        "description": "Native C++17 PICO-8 cartridge player for Android built on Fake-08 and SDL2, with OpenSL ES audio, anchored touch controls, SDL_GameController support, and 16KB ELF page alignment."
       },
       {
         "@type": "FAQPage",
@@ -75,7 +78,7 @@
             "name": "What is PicoPlay Android?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "PicoPlay Android is an open-source, native C++ fantasy console player and pocket arcade frontend for Android devices. It plays 128x128 8-bit PICO-8 cartridges (.p8 and .p8.png) at a rock-solid 60 FPS with full sound, touch controls, and physical gamepad support."
+              "text": "PicoPlay is a PICO-8 cartridge player for Android written in C++17 on top of Fake-08 and SDL2. It renders at 128x128 and 60 FPS with OpenSL ES audio and runs on Android 7.0 through Android 16 (API 24-36)."
             }
           },
           {
@@ -83,7 +86,7 @@
             "name": "How do I load custom .p8 or .p8.png cartridges?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Simply tap the [+CART] button at the top of the screen to open the native Android Storage Access Framework (SAF) file picker. You can select any .p8 text or .p8.png cartridge from your Downloads, SD Card, or cloud storage."
+              "text": "Tap the [+CART] button to open the Android Storage Access Framework (SAF) file picker and select any .p8 or .p8.png cartridge without broad storage permissions."
             }
           },
           {
@@ -91,7 +94,7 @@
             "name": "Does PicoPlay support external Bluetooth and USB controllers?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes! PicoPlay automatically detects DualShock 4, DualSense, Xbox Wireless, 8BitDo, and integrated handheld controls (Retroid Pocket, Odin, Anbernic). The on-screen touch controls automatically hide when a physical controller button is pressed."
+              "text": "Yes. SDL_GameController provides native mappings for DualShock 4, DualSense, Xbox, 8BitDo, Retroid Pocket, Odin, and Anbernic pads over Bluetooth or USB, with per-device multi-controller isolation and raw joystick fallback."
             }
           },
           {
@@ -99,7 +102,7 @@
             "name": "Is PicoPlay Android compatible with Android 16 and 16KB memory pages?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. PicoPlay is compiled with Android NDK r27 and fully conforms to Android 16 Target SDK 36 with strict 16KB ELF page size alignment for modern ARM64 devices."
+              "text": "Yes. ELF segments are aligned to 16KB page sizes on arm64-v8a and x86_64, targeting Android 16 (API 36) with Android NDK 27.1.12297006."
             }
           }
         ]
@@ -832,7 +835,7 @@
         <li><a href="#privacy">Privacy</a></li>
         <li><a href="https://birth1mark.itch.io/picoplay" target="_blank" style="color: #fa5c5c;">itch.io</a></li>
         <li><a href="https://github.com/birth1mark/picoplay-android" target="_blank">GitHub</a></li>
-        <li><a href="#downloads" class="nav-btn">Get v1.0.2 APK</a></li>
+        <li><a href="#downloads" class="nav-btn">Get v1.0.3 APK</a></li>
       </ul>
     </div>
   </header>
@@ -842,23 +845,26 @@
     <div class="container hero-grid">
       <div class="hero-content">
         <div class="hero-badge-wrap">
-          <span class="badge">v1.0.2 Live</span>
+          <span class="badge">v1.0.3 Live</span>
           <span class="badge green">Android 7.0 &ndash; 16</span>
           <span class="badge pink">16KB Page Aligned</span>
         </div>
         <h1 class="hero-title">8-Bit Fantasy Console in your <span>Pocket</span>.</h1>
         <p class="hero-subtitle">
-          Experience thousands of legendary 128&times;128 retro games on Android. Featuring an ergonomic Pocket Touch Gamepad, in-app BBS Arcade Store, mouse cursor emulation, and 60 FPS native C++ engine.
+          PicoPlay runs PICO-8 <code>.p8</code> and <code>.p8.png</code> cartridges on Android at 128&times;128 and 60 FPS. Native C++17 engine built on Fake-08 and SDL2, with OpenSL ES audio and support for Android 7.0 through Android 16.
         </p>
 
         <div class="hero-actions">
-          <a href="https://birth1mark.itch.io/picoplay" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #fa5c5c, #d42e2e); box-shadow: 0 8px 24px rgba(250, 92, 92, 0.35); color: #fff;">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M2.5 4v16l4.5-2 5 2 5-2 4.5 2V4H2.5z"/></svg>
-            Play on itch.io
+          <a href="https://play.google.com/store/apps/details?id=com.birth1mark.picoplay" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #01875F, #006646); box-shadow: 0 8px 24px rgba(1, 135, 95, 0.35); color: #fff;">
+            Google Play
           </a>
-          <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-full-v1.0.2.apk" class="btn btn-secondary">
+          <a href="https://birth1mark.itch.io/picoplay" target="_blank" class="btn btn-secondary" style="border-color: rgba(250, 92, 92, 0.5);">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M2.5 4v16l4.5-2 5 2 5-2 4.5 2V4H2.5z"/></svg>
+            itch.io
+          </a>
+          <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-full-v1.0.3.apk" class="btn btn-secondary">
             <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 16l4-5h-3V4h-2v7H8l4 5zm-8 4h16v-2H4v2z"/></svg>
-            Direct APK v1.0.2
+            Direct APK v1.0.3
           </a>
           <a href="https://github.com/birth1mark/picoplay-android" target="_blank" class="btn btn-secondary">
             <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.16c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.97 0-1.32.47-2.4 1.24-3.24-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23.96-.27 1.98-.4 3-.4s2.04.13 3 .4c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.77.84 1.24 1.92 1.24 3.24 0 4.64-2.81 5.66-5.49 5.96.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58C20.57 22.3 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z"/></svg>
@@ -867,9 +873,9 @@
         </div>
 
         <div class="hero-meta">
-          <span>🎮 Anchored Thumbstick & O/X</span>
-          <span>⚡ Pure C++ 60 FPS</span>
-          <span>📦 7.1 MB Zero Bloat</span>
+          <span>🎮 Fixed Thumbstick &amp; O/X</span>
+          <span>⚡ Native C++17 60 FPS</span>
+          <span>📦 7.4 MB Full APK</span>
           <span>📱 Retroid / Odin / Phone</span>
         </div>
       </div>
@@ -900,45 +906,45 @@
     <div class="container">
       <div class="section-title-wrap">
         <span class="section-tag">// Core Capabilities</span>
-        <h2 class="section-title">Engineered for Handheld Perfection</h2>
-        <p class="section-desc">Designed from the ground up for modern Android smartphones, gaming tablets, and dedicated retro handhelds.</p>
+        <h2 class="section-title">Built for Android Phones &amp; Handhelds</h2>
+        <p class="section-desc">Native C++17 execution with touch controls, physical gamepad support, and 16KB page alignment.</p>
       </div>
 
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon">🕹️</div>
           <h3 class="feature-title">Anchored Pocket Gamepad</h3>
-          <p class="feature-text">Ergonomic virtual thumbstick with 8-way directional tracking and smart cardinal gating. Tactile circular <code>[O]</code> and <code>[X]</code> buttons placed for natural thumb resting.</p>
+          <p class="feature-text">Fixed-base virtual thumbstick with 8-way directional tracking and cardinal gating. Circular <code>[O]</code> and <code>[X]</code> buttons stay isolated from the virtual mouse in MAX mode.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon">🌐</div>
           <h3 class="feature-title">In-App BBS Arcade Store</h3>
-          <p class="feature-text">Browse featured community cartridges directly inside the app, download new games in a fraction of a second, and play them instantly with zero setup.</p>
+          <p class="feature-text">The Full edition includes a BBS Store for browsing and downloading community cartridges directly inside the app, alongside pre-loaded starter carts.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon">🎮</div>
-          <h3 class="feature-title">Gamepad Auto-Detection</h3>
-          <p class="feature-text">Connect any Bluetooth or USB controller (PS4 DualShock, PS5, Xbox, 8BitDo, Retroid Pocket, Odin). The touch overlay automatically hides upon controller input for zero screen clutter.</p>
+          <h3 class="feature-title">Native Gamepad Support</h3>
+          <p class="feature-text">Uses <code>SDL_GameController</code> for DualShock 4, DualSense, Xbox, 8BitDo, Retroid Pocket, Odin, and Anbernic pads with per-device multi-controller isolation and raw joystick fallback.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon">🖱️</div>
-          <h3 class="feature-title">Mouse & Touch Emulation</h3>
-          <p class="feature-text">Point-and-click strategy games like <em>Slipways</em>, <em>Dungeonmans</em>, or puzzle games play naturally with intuitive touch taps and dragging, smoothly translated to PICO-8 mouse coordinates.</p>
+          <h3 class="feature-title">Touch-to-Mouse Input</h3>
+          <p class="feature-text">Direct screen touches inside the PICO-8 viewport map to mouse coordinates for pointer-driven cartridges like <em>Slipways</em> and <em>Dungeonmans</em>.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon">📺</div>
-          <h3 class="feature-title">3 Smart Scaling Modes</h3>
-          <p class="feature-text">Cycle with one tap between <strong>MAX</strong> (full 1080px edge-to-edge display), <strong>FIT</strong> (authentic framed handheld display with bezel), and <strong>1:1</strong> (pixel-perfect integer scaling).</p>
+          <h3 class="feature-title">Three Display Scale Modes</h3>
+          <p class="feature-text">Tap <code>[SCALE]</code> to cycle between <strong>MAX</strong> (edge-to-edge width), <strong>FIT</strong> (integer scaling with handheld bezel), and <strong>1:1</strong> (maximum pixel-perfect integer scaling).</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon">💾</div>
-          <h3 class="feature-title">Instant Cartridge Importer</h3>
-          <p class="feature-text">Tap <code>[+CART]</code> to open the native Android Storage Access Framework and load any <code>.p8</code> or <code>.p8.png</code> cartridge from your Downloads, SD Card, or cloud storage.</p>
+          <h3 class="feature-title">SAF Cartridge Importer</h3>
+          <p class="feature-text">Tap <code>[+CART]</code> to open the Android Storage Access Framework picker and load any <code>.p8</code> or <code>.p8.png</code> file without requesting broad storage permissions.</p>
         </div>
       </div>
     </div>
@@ -1015,8 +1021,8 @@
             <a href="https://birth1mark.itch.io/picoplay" target="_blank" class="download-btn btn-primary" style="background: linear-gradient(135deg, #fa5c5c, #d42e2e); box-shadow: 0 8px 24px rgba(250, 92, 92, 0.35); color: #fff;">
               👾 Get & Play on itch.io
             </a>
-            <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-full-v1.0.2.apk" class="download-btn btn-secondary">
-              ⬇️ Direct APK v1.0.2 (7.4 MB)
+            <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-full-v1.0.3.apk" class="download-btn btn-secondary">
+              ⬇️ Direct APK v1.0.3 (7.4 MB)
             </a>
           </div>
         </div>
@@ -1033,13 +1039,16 @@
             <li>Android Storage Access Framework (SAF) cartridge importer</li>
             <li>Target SDK 36 (Android 16) & 16KB Page Aligned</li>
             <li>Available in <code>.aab</code> (App Bundle) and standalone <code>.apk</code></li>
-            <li>In Review on Google Play Console (Production Track)</li>
+            <li>Published on Google Play (Production Track)</li>
           </ul>
           <div style="display: flex; flex-direction: column; gap: 10px;">
-            <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-playstore-v1.0.2.apk" class="download-btn btn-secondary">
-              ⬇️ Download PlayStore APK v1.0.2 (7.3 MB)
+            <a href="https://play.google.com/store/apps/details?id=com.birth1mark.picoplay" target="_blank" class="download-btn btn-primary" style="background: linear-gradient(135deg, #01875F, #006646); box-shadow: 0 8px 24px rgba(1, 135, 95, 0.35); color: #fff;">
+              📲 Get on Google Play
             </a>
-            <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-playstore-v1.0.2.aab" class="download-btn btn-secondary" style="font-size: 0.85rem;">
+            <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-playstore-v1.0.3.apk" class="download-btn btn-secondary">
+              ⬇️ Download PlayStore APK v1.0.3 (7.3 MB)
+            </a>
+            <a href="https://github.com/birth1mark/picoplay-android/releases/latest/download/picoplay-playstore-v1.0.3.aab" class="download-btn btn-secondary" style="font-size: 0.85rem;">
               📦 Download Google Play Bundle (.aab)
             </a>
           </div>
@@ -1140,35 +1149,35 @@
         <div class="faq-item open">
           <div class="faq-question" onclick="toggleFaq(this)">What is PicoPlay Android?</div>
           <div class="faq-answer">
-            PicoPlay Android is an open-source, native C++ fantasy console player and pocket arcade frontend for Android devices. It runs 128&times;128 8-bit PICO-8 cartridges at 60 FPS with hardware-accelerated SDL2 graphics, low-latency OpenSL ES audio, touch controls, and physical gamepad support.
+            PicoPlay is a PICO-8 cartridge player for Android written in C++17 on top of Fake-08 and SDL2. It renders at 128&times;128 and 60 FPS with OpenSL ES audio and runs on Android 7.0 through Android 16 (API 24&ndash;36).
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question" onclick="toggleFaq(this)">How do I load my own custom cartridges (.p8 or .p8.png)?</div>
           <div class="faq-answer">
-            Tap the <code>[+CART]</code> button at the top header of the screen at any time. This invokes the native Android Storage Access Framework (SAF) file picker, allowing you to load any <code>.p8</code> text cart or <code>.p8.png</code> graphic cartridge from your Downloads folder, SD card, or cloud storage.
+            Tap the <code>[+CART]</code> button to open the Android Storage Access Framework (SAF) file picker and select any <code>.p8</code> or <code>.p8.png</code> cartridge from local or cloud storage without broad storage permissions.
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question" onclick="toggleFaq(this)">Does PicoPlay support Bluetooth and USB gamepads?</div>
           <div class="faq-answer">
-            Yes! PicoPlay includes automatic controller detection for PlayStation DualShock 4/DualSense, Xbox Wireless, 8BitDo controllers, and dedicated retro handhelds (such as Retroid Pocket, AYN Odin, and Anbernic). The on-screen touch controls automatically hide when a physical controller button is pressed.
+            Yes. <code>SDL_GameController</code> provides native mappings for DualShock 4, DualSense, Xbox, 8BitDo, Retroid Pocket, Odin, and Anbernic pads over Bluetooth or USB, with per-device multi-controller isolation and raw joystick fallback.
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question" onclick="toggleFaq(this)">How do mouse-driven cartridges (like Slipways) work?</div>
           <div class="faq-answer">
-            PicoPlay features real-time touch-to-mouse translation. When playing mouse-compatible games like <em>Slipways</em> or <em>Dungeonmans</em>, simply touch and drag directly inside the gameplay screen to control the in-game cursor and click planets or menus with zero extra configuration.
+            Touch input inside the gameplay screen maps to PICO-8 mouse coordinates for pointer-driven games such as <em>Slipways</em>. In MAX mode, the <code>[O]</code> and <code>[X]</code> buttons and thumbstick are isolated from the virtual mouse so they do not trigger pointer clicks.
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question" onclick="toggleFaq(this)">Is PicoPlay ready for Android 16 and 16KB memory pages?</div>
           <div class="faq-answer">
-            Yes. PicoPlay is compiled with modern Android NDK toolchains and conforms to 16KB ELF alignment and Target SDK 36 (Android 16), ensuring compatibility with next-generation Android devices.
+            Yes. ELF segments are aligned to 16KB page sizes on <code>arm64-v8a</code> and <code>x86_64</code>, targeting Android 16 (API 36) with Android NDK 27.1.12297006.
           </div>
         </div>
       </div>
@@ -1181,7 +1190,7 @@
       <div style="text-align: center; margin-bottom: 32px;">
         <span class="badge">Privacy &amp; Compliance</span>
         <h2 style="font-size: 1.8rem; font-weight: 700; color: #fff; margin-top: 8px;">Official Privacy Policy</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem;">Application: <code>com.birth1mark.picoplay</code> &bull; Last Updated: October 2026</p>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Application: <code>com.birth1mark.picoplay</code> &bull; Last Updated: December 2026</p>
       </div>
 
       <div class="card" style="padding: 32px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;">
@@ -1234,13 +1243,14 @@
             Open-source 8-bit fantasy console player and arcade frontend for Android devices, handhelds, and TV.
           </p>
           <p style="font-size: 0.82rem; color: #57606a;">
-            Crafted with ❤️ by <a href="https://github.com/birth1mark" target="_blank" style="color: var(--pico-blue); text-decoration: none;">birth1mark</a>.
+            Maintained by <a href="https://github.com/birth1mark" target="_blank" style="color: var(--pico-blue); text-decoration: none;">birth1mark</a> &bull; <a href="https://birth1mark.com/" target="_blank" style="color: var(--pico-blue); text-decoration: none;">birth1mark.com</a>
           </p>
         </div>
         <div>
           <h4 class="footer-links-title">Ecosystem</h4>
           <ul class="footer-links">
-            <li><a href="https://birth1mark.itch.io/picoplay" target="_blank" style="color: #fa5c5c; font-weight: 600;">👾 PicoPlay on itch.io</a></li>
+            <li><a href="https://play.google.com/store/apps/details?id=com.birth1mark.picoplay" target="_blank" style="color: #00e436; font-weight: 600;">Google Play</a></li>
+            <li><a href="https://birth1mark.itch.io/picoplay" target="_blank" style="color: #fa5c5c; font-weight: 600;">PicoPlay on itch.io</a></li>
             <li><a href="https://github.com/birth1mark/picoplay-android">PicoPlay Android</a></li>
             <li><a href="https://github.com/birth1mark/picoplay-ps4">PicoPlay PS4 Edition</a></li>
             <li><a href="https://github.com/birth1mark/picoplay-android/releases">All Releases</a></li>
