@@ -36,6 +36,17 @@ if (releaseStoreFilePath) {
 
 boolean hasValidReleaseSigning = resolvedStoreFile != null && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
+// Release APKs and bundles signed with the debug key cannot be uploaded to Google Play or used for upgradeable releases.
+// Fail unless the keystore is configured, or the build is CI / explicitly opts in (-PallowDebugSigning).
+boolean allowDebugSigning = System.getenv("CI") != null || project.hasProperty("allowDebugSigning")
+gradle.taskGraph.whenReady { graph ->
+    boolean releaseArtifact = graph.allTasks.any { it.name ==~ /(assemble|bundle).*Release/ }
+    if (releaseArtifact && !hasValidReleaseSigning && !allowDebugSigning) {
+        throw new GradleException("Release signing is not configured (keystore.properties or PICOPLAY_KEYSTORE_* variables). " +
+            "Refusing to build a release APK/bundle signed with the debug key. Use -PallowDebugSigning to override.")
+    }
+}
+
 android {
     namespace 'com.birth1mark.picoplay'
     compileSdk 36
@@ -46,8 +57,8 @@ android {
         applicationId "com.birth1mark.picoplay"
         minSdk 24
         targetSdk 36
-        versionCode 102
-        versionName "1.0.2"
+        versionCode 103
+        versionName "1.0.3"
 
         ndk {
             abiFilters 'arm64-v8a', 'x86_64'

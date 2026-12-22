@@ -1,5 +1,6 @@
-# PICO-8 PS4 — Licenses & Attributions
-- Website: https://github.com/birth1mark/pico8-ps4
+# PicoPlay Android - Licenses & Attributions
+- Website: https://github.com/birth1mark/picoplay-android
+- Copyright (c) 2026 birth1mark
 - License: MIT
 
 ## FAKE-08 (Core Emulator Engine)

@@ -939,12 +939,14 @@ void Host::oneTimeSetup(Audio* audio){
     _audio = audio;
     audioSetup();
 
+#if !defined(__ANDROID__)
     joystickCount = SDL_NumJoysticks();
     for (int i = 0; i < joystickCount; i++) {
 		if (SDL_JoystickOpen(i) == NULL) {
 			Logger_Write("Failed to open joystick %d: %s\n", i, SDL_GetError());
 		}
     }
+#endif
 
     last_time = 0;
     now_time = 0;

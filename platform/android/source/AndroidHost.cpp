@@ -13,10 +13,25 @@
 #include "../../../source/hostVmShared.h"
 #include "../../../source/filehelpers.h"
 #include "../../../source/logger.h"
+#include "AndroidInputState.h"
 
 #include <SDL.h>
 #include <jni.h>
 #include <android/log.h>
+
+static_assert(AndroidInput::CTRL_BTN_A == SDL_CONTROLLER_BUTTON_A, "CTRL_BTN_A mismatch");
+static_assert(AndroidInput::CTRL_BTN_B == SDL_CONTROLLER_BUTTON_B, "CTRL_BTN_B mismatch");
+static_assert(AndroidInput::CTRL_BTN_X == SDL_CONTROLLER_BUTTON_X, "CTRL_BTN_X mismatch");
+static_assert(AndroidInput::CTRL_BTN_Y == SDL_CONTROLLER_BUTTON_Y, "CTRL_BTN_Y mismatch");
+static_assert(AndroidInput::CTRL_BTN_BACK == SDL_CONTROLLER_BUTTON_BACK, "CTRL_BTN_BACK mismatch");
+static_assert(AndroidInput::CTRL_BTN_GUIDE == SDL_CONTROLLER_BUTTON_GUIDE, "CTRL_BTN_GUIDE mismatch");
+static_assert(AndroidInput::CTRL_BTN_START == SDL_CONTROLLER_BUTTON_START, "CTRL_BTN_START mismatch");
+static_assert(AndroidInput::CTRL_BTN_DPAD_UP == SDL_CONTROLLER_BUTTON_DPAD_UP, "CTRL_BTN_DPAD_UP mismatch");
+static_assert(AndroidInput::CTRL_BTN_DPAD_DOWN == SDL_CONTROLLER_BUTTON_DPAD_DOWN, "CTRL_BTN_DPAD_DOWN mismatch");
+static_assert(AndroidInput::CTRL_BTN_DPAD_LEFT == SDL_CONTROLLER_BUTTON_DPAD_LEFT, "CTRL_BTN_DPAD_LEFT mismatch");
+static_assert(AndroidInput::CTRL_BTN_DPAD_RIGHT == SDL_CONTROLLER_BUTTON_DPAD_RIGHT, "CTRL_BTN_DPAD_RIGHT mismatch");
+static_assert(AndroidInput::CTRL_AXIS_LEFTX == SDL_CONTROLLER_AXIS_LEFTX, "CTRL_AXIS_LEFTX mismatch");
+static_assert(AndroidInput::CTRL_AXIS_LEFTY == SDL_CONTROLLER_AXIS_LEFTY, "CTRL_AXIS_LEFTY mismatch");
 
 extern int _windowWidth;
 extern int _windowHeight;
@@ -40,8 +55,6 @@ extern int g_stickNubY;
 extern int g_stickRadius;
 extern int g_stickNubRadius;
 extern bool g_stickActive;
-static bool s_stickTracked = false;
-static SDL_FingerID s_stickFingerId = -1;
 
 extern int g_btnOCenterX, g_btnOCenterY, g_btnORadius;
 extern int g_btnXCenterX, g_btnXCenterY, g_btnXRadius;
@@ -51,16 +64,11 @@ extern SDL_Rect g_btnImportRect;
 extern SDL_Rect g_btnScaleRect;
 
 static uint8_t s_prevCombinedHeld = 0;
-static uint8_t s_joyHeldMask = 0;
+static AndroidInput::GamepadState s_gamepadState;
+static AndroidInput::TouchFrameState s_touchState;
 static std::map<SDL_JoystickID, SDL_Joystick*> s_openJoysticks;
-static int s_lastMouseX = 64;
-static int s_lastMouseY = 64;
-
-struct ActiveFingerPos {
-    int x;
-    int y;
-};
-static std::map<SDL_FingerID, ActiveFingerPos> s_activeFingers;
+static std::map<SDL_JoystickID, SDL_GameController*> s_openControllers;
+static std::map<int64_t, AndroidInput::TouchFinger> s_activeFingers;
 
 static void triggerAndroidImportPicker() {
     JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
@@ -79,18 +87,8 @@ static void triggerAndroidImportPicker() {
     env->DeleteLocalRef(activity);
 }
 
-static bool pointInExpandedRect(int px, int py, const SDL_Rect& r, int pad) {
-    if (r.w <= 0 || r.h <= 0) return false;
-    return (px >= r.x - pad && px <= r.x + r.w + pad &&
-            py >= r.y - pad && py <= r.y + r.h + pad);
-}
-
-static bool pointInCircle(int px, int py, int cx, int cy, int radius, int pad) {
-    if (radius <= 0) return false;
-    int dx = px - cx;
-    int dy = py - cy;
-    int maxR = radius + pad;
-    return (dx * dx + dy * dy) <= (maxR * maxR);
+static AndroidInput::Rect toInputRect(const SDL_Rect& r) {
+    return {r.x, r.y, r.w, r.h};
 }
 
 Host::Host(int windowWidth, int windowHeight)
@@ -172,7 +170,7 @@ InputState_t Host::scanInput() {
 
             case SDL_FINGERDOWN: {
                 g_androidShowTouchControls = true;
-                s_joyHeldMask = 0;
+                s_gamepadState.clearAll();
                 currKHeld = 0;
 
                 int tx = (int)(event.tfinger.x * _windowWidth);
@@ -180,11 +178,11 @@ InputState_t Host::scanInput() {
                 s_activeFingers[event.tfinger.fingerId] = {tx, ty};
 
                 // Immediate top bar action button hits
-                if (pointInExpandedRect(tx, ty, g_btnMenuRect, 28)) {
+                if (AndroidInput::pointInExpandedRect(tx, ty, toInputRect(g_btnMenuRect), 28)) {
                     kDown |= P8_KEY_PAUSE;
-                } else if (pointInExpandedRect(tx, ty, g_btnImportRect, 28)) {
+                } else if (AndroidInput::pointInExpandedRect(tx, ty, toInputRect(g_btnImportRect), 28)) {
                     triggerAndroidImportPicker();
-                } else if (pointInExpandedRect(tx, ty, g_btnScaleRect, 28)) {
+                } else if (AndroidInput::pointInExpandedRect(tx, ty, toInputRect(g_btnScaleRect), 28)) {
                     g_scaleMode = (g_scaleMode + 1) % 3;
                     updateAndroidLayout();
                 }
@@ -229,7 +227,50 @@ InputState_t Host::scanInput() {
                 }
                 break;
 
+            case SDL_CONTROLLERDEVICEADDED: {
+                SDL_GameController* pad = SDL_GameControllerOpen(event.cdevice.which);
+                if (pad) {
+                    SDL_JoystickID id = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad));
+                    s_openControllers[id] = pad;
+                }
+                break;
+            }
+
+            case SDL_CONTROLLERDEVICEREMOVED: {
+                auto it = s_openControllers.find(event.cdevice.which);
+                if (it != s_openControllers.end()) {
+                    SDL_GameControllerClose(it->second);
+                    s_openControllers.erase(it);
+                }
+                s_gamepadState.removeController(event.cdevice.which);
+                break;
+            }
+
+            // Standard mapping (SDL gamecontrollerdb): A/X -> O, B/Y -> X, so the bottom
+            // face button is the primary action on every layout (Cross, A, B on Switch-like pads).
+            case SDL_CONTROLLERBUTTONDOWN:
+            case SDL_CONTROLLERBUTTONUP: {
+                bool down = (event.type == SDL_CONTROLLERBUTTONDOWN);
+                bool pausePressed = false;
+                if (s_gamepadState.onControllerButton(event.cbutton.which, event.cbutton.button, down, pausePressed)) {
+                    g_androidShowTouchControls = false;
+                }
+                if (pausePressed) {
+                    kDown |= P8_KEY_PAUSE;
+                }
+                break;
+            }
+
+            case SDL_CONTROLLERAXISMOTION: {
+                if (s_gamepadState.onControllerAxis(event.caxis.which, event.caxis.axis, event.caxis.value)) {
+                    g_androidShowTouchControls = false;
+                }
+                break;
+            }
+
+            // Raw joystick fallback: only for devices SDL has no controller mapping for.
             case SDL_JOYDEVICEADDED: {
+                if (SDL_IsGameController(event.jdevice.which)) break;
                 SDL_Joystick* joy = SDL_JoystickOpen(event.jdevice.which);
                 if (joy) {
                     SDL_JoystickID id = SDL_JoystickInstanceID(joy);
@@ -244,183 +285,91 @@ InputState_t Host::scanInput() {
                     SDL_JoystickClose(it->second);
                     s_openJoysticks.erase(it);
                 }
-                // Release held buttons/axes if a controller disconnected
-                s_joyHeldMask = 0;
+                s_gamepadState.removeRawJoystick(event.jdevice.which);
                 break;
             }
 
             case SDL_JOYBUTTONDOWN:
-                g_androidShowTouchControls = false;
-                if (event.jbutton.button == 0 || event.jbutton.button == 2) s_joyHeldMask |= P8_KEY_X;
-                else if (event.jbutton.button == 1 || event.jbutton.button == 3) s_joyHeldMask |= P8_KEY_O;
-                else if (event.jbutton.button == 6 || event.jbutton.button == 7 || event.jbutton.button == 9 || event.jbutton.button == 10) kDown |= P8_KEY_PAUSE;
-                break;
-
-            case SDL_JOYBUTTONUP:
-                if (event.jbutton.button == 0 || event.jbutton.button == 2) s_joyHeldMask &= ~P8_KEY_X;
-                else if (event.jbutton.button == 1 || event.jbutton.button == 3) s_joyHeldMask &= ~P8_KEY_O;
-                break;
-
-            case SDL_JOYHATMOTION:
-                g_androidShowTouchControls = false;
-                s_joyHeldMask &= ~(P8_KEY_LEFT | P8_KEY_RIGHT | P8_KEY_UP | P8_KEY_DOWN);
-                if (event.jhat.value & SDL_HAT_LEFT)  s_joyHeldMask |= P8_KEY_LEFT;
-                if (event.jhat.value & SDL_HAT_RIGHT) s_joyHeldMask |= P8_KEY_RIGHT;
-                if (event.jhat.value & SDL_HAT_UP)    s_joyHeldMask |= P8_KEY_UP;
-                if (event.jhat.value & SDL_HAT_DOWN)  s_joyHeldMask |= P8_KEY_DOWN;
-                break;
-
-            case SDL_JOYAXISMOTION:
-                if (event.jaxis.axis == 0) {
-                    if (event.jaxis.value < -20000) {
-                        g_androidShowTouchControls = false;
-                        s_joyHeldMask |= P8_KEY_LEFT;
-                        s_joyHeldMask &= ~P8_KEY_RIGHT;
-                    } else if (event.jaxis.value > 20000) {
-                        g_androidShowTouchControls = false;
-                        s_joyHeldMask |= P8_KEY_RIGHT;
-                        s_joyHeldMask &= ~P8_KEY_LEFT;
-                    } else if (abs(event.jaxis.value) < 14000) {
-                        s_joyHeldMask &= ~(P8_KEY_LEFT | P8_KEY_RIGHT);
-                    }
-                } else if (event.jaxis.axis == 1) {
-                    if (event.jaxis.value < -20000) {
-                        g_androidShowTouchControls = false;
-                        s_joyHeldMask |= P8_KEY_UP;
-                        s_joyHeldMask &= ~P8_KEY_DOWN;
-                    } else if (event.jaxis.value > 20000) {
-                        g_androidShowTouchControls = false;
-                        s_joyHeldMask |= P8_KEY_DOWN;
-                        s_joyHeldMask &= ~P8_KEY_UP;
-                    } else if (abs(event.jaxis.value) < 14000) {
-                        s_joyHeldMask &= ~(P8_KEY_UP | P8_KEY_DOWN);
-                    }
+            case SDL_JOYBUTTONUP: {
+                if (SDL_GameControllerFromInstanceID(event.jbutton.which)) break;
+                bool down = (event.type == SDL_JOYBUTTONDOWN);
+                bool pausePressed = false;
+                if (s_gamepadState.onRawButton(event.jbutton.which, event.jbutton.button, down, pausePressed)) {
+                    g_androidShowTouchControls = false;
+                }
+                if (pausePressed) {
+                    kDown |= P8_KEY_PAUSE;
                 }
                 break;
+            }
+
+            case SDL_JOYHATMOTION: {
+                if (SDL_GameControllerFromInstanceID(event.jhat.which)) break;
+                g_androidShowTouchControls = false;
+                uint8_t hatMask = 0;
+                if (event.jhat.value & SDL_HAT_LEFT)  hatMask |= P8_KEY_LEFT;
+                if (event.jhat.value & SDL_HAT_RIGHT) hatMask |= P8_KEY_RIGHT;
+                if (event.jhat.value & SDL_HAT_UP)    hatMask |= P8_KEY_UP;
+                if (event.jhat.value & SDL_HAT_DOWN)  hatMask |= P8_KEY_DOWN;
+                s_gamepadState.onRawHat(event.jhat.which, hatMask);
+                break;
+            }
+
+            case SDL_JOYAXISMOTION: {
+                if (SDL_GameControllerFromInstanceID(event.jaxis.which)) break;
+                if (s_gamepadState.onRawAxis(event.jaxis.which, event.jaxis.axis, event.jaxis.value)) {
+                    g_androidShowTouchControls = false;
+                }
+                break;
+            }
         }
     }
 
     // Direct multi-touch evaluation from live active fingers map (zero ghost touches!)
     uint8_t touchMask = 0;
-    bool stickTouchFound = false;
 
     if (g_androidShowTouchControls) {
-        bool portrait = (_windowHeight >= _windowWidth);
+        AndroidInput::TouchLayout layout{
+            _windowWidth,
+            toInputRect(g_btnMenuRect),
+            toInputRect(g_btnImportRect),
+            toInputRect(g_btnScaleRect),
+            toInputRect(DestR),
+            g_stickDefaultBaseX,
+            g_stickDefaultBaseY,
+            g_stickRadius,
+            g_btnOCenterX,
+            g_btnOCenterY,
+            g_btnORadius,
+            g_btnXCenterX,
+            g_btnXCenterY,
+            g_btnXRadius
+        };
+        s_touchState.stickBaseX = g_stickBaseX;
+        s_touchState.stickBaseY = g_stickBaseY;
+        s_touchState.stickNubX = g_stickNubX;
+        s_touchState.stickNubY = g_stickNubY;
+        s_touchState.stickActive = g_stickActive;
 
-        // Permanently fix joystick base to its designated default position (never relocates on tap)
-        if (g_stickDefaultBaseX > 0 && g_stickDefaultBaseY > 0) {
-            g_stickBaseX = g_stickDefaultBaseX;
-            g_stickBaseY = g_stickDefaultBaseY;
-        }
+        AndroidInput::TouchFrameResult touchRes = AndroidInput::evaluateTouchFrame(s_activeFingers, layout, s_touchState);
+        touchMask = touchRes.touchMask;
+        mouseX = touchRes.mouseX;
+        mouseY = touchRes.mouseY;
+        mouseBtnState = touchRes.mouseBtnState;
 
-        // If tracked finger was released, stop tracking
-        if (s_stickTracked && s_activeFingers.find(s_stickFingerId) == s_activeFingers.end()) {
-            s_stickTracked = false;
-            s_stickFingerId = -1;
-            g_stickActive = false;
-            g_stickNubX = g_stickBaseX;
-            g_stickNubY = g_stickBaseY;
-        }
-
-        for (const auto& kv : s_activeFingers) {
-            int tx = kv.second.x;
-            int ty = kv.second.y;
-
-            // Skip touches on top menu pills
-            if (pointInExpandedRect(tx, ty, g_btnMenuRect, 28) ||
-                pointInExpandedRect(tx, ty, g_btnImportRect, 28) ||
-                pointInExpandedRect(tx, ty, g_btnScaleRect, 28)) {
-                continue;
-            }
-
-            // Fixed Virtual Thumb Joystick (Left Control Zone)
-            // A touch starts tracking if touched on or near the joystick (radius * 1.45).
-            // Once tracking, it follows the player's thumb deflection without ever moving the base.
-            bool isStickFinger = (s_stickTracked && kv.first == s_stickFingerId);
-            bool canStartStick = (!s_stickTracked && pointInCircle(tx, ty, g_stickBaseX, g_stickBaseY, g_stickRadius, (int)(g_stickRadius * 0.45f)));
-
-            if (isStickFinger || canStartStick) {
-                if (!s_stickTracked) {
-                    s_stickTracked = true;
-                    s_stickFingerId = kv.first;
-                }
-
-                float dx = (float)(tx - g_stickBaseX);
-                float dy = (float)(ty - g_stickBaseY);
-                float dist = sqrtf(dx * dx + dy * dy);
-                stickTouchFound = true;
-                g_stickActive = true;
-                float maxNubDist = (float)g_stickRadius;
-                if (dist > maxNubDist && dist > 0.001f) {
-                    g_stickNubX = g_stickBaseX + (int)(dx / dist * maxNubDist);
-                    g_stickNubY = g_stickBaseY + (int)(dy / dist * maxNubDist);
-                } else {
-                    g_stickNubX = tx;
-                    g_stickNubY = ty;
-                }
-
-                float deadzone = g_stickRadius * 0.25f;
-                if (dist > deadzone) {
-                    float absDx = fabsf(dx);
-                    float absDy = fabsf(dy);
-                    // Cardinal vs diagonal gating: ~22.5 degrees from axis
-                    if (absDx >= dist * 0.38f) {
-                        if (dx < 0) touchMask |= P8_KEY_LEFT;
-                        else        touchMask |= P8_KEY_RIGHT;
-                    }
-                    if (absDy >= dist * 0.38f) {
-                        if (dy < 0) touchMask |= P8_KEY_UP;
-                        else        touchMask |= P8_KEY_DOWN;
-                    }
-                }
-            }
-
-            // Circular Action Buttons O (Red) and X (Blue) with 24px pad (Right Control Zone)
-            if (tx > _windowWidth * 50 / 100) {
-                if (pointInCircle(tx, ty, g_btnOCenterX, g_btnOCenterY, g_btnORadius, 24)) {
-                    touchMask |= P8_KEY_O;
-                }
-                if (pointInCircle(tx, ty, g_btnXCenterX, g_btnXCenterY, g_btnXRadius, 24)) {
-                    touchMask |= P8_KEY_X;
-                }
-            }
-
-            // Virtual mouse inside PICO-8 screen
-            if (DestR.w > 0 && DestR.h > 0 &&
-                tx >= DestR.x && tx < DestR.x + DestR.w &&
-                ty >= DestR.y && ty < DestR.y + DestR.h) {
-                float sx = DestR.w / 128.0f;
-                float sy = DestR.h / 128.0f;
-                s_lastMouseX = std::max(0, std::min(127, (int)((tx - DestR.x) / sx)));
-                s_lastMouseY = std::max(0, std::min(127, (int)((ty - DestR.y) / sy)));
-                mouseX = s_lastMouseX;
-                mouseY = s_lastMouseY;
-                mouseBtnState = 1;
-            }
-        }
-
-        if (mouseBtnState == 0) {
-            mouseX = s_lastMouseX;
-            mouseY = s_lastMouseY;
-        }
-
-        if (!stickTouchFound) {
-            s_stickTracked = false;
-            s_stickFingerId = -1;
-            g_stickActive = false;
-            if (g_stickDefaultBaseX > 0 && g_stickDefaultBaseY > 0) {
-                g_stickBaseX = g_stickDefaultBaseX;
-                g_stickBaseY = g_stickDefaultBaseY;
-                g_stickNubX = g_stickDefaultBaseX;
-                g_stickNubY = g_stickDefaultBaseY;
-            }
-        }
+        g_stickBaseX = s_touchState.stickBaseX;
+        g_stickBaseY = s_touchState.stickBaseY;
+        g_stickNubX = s_touchState.stickNubX;
+        g_stickNubY = s_touchState.stickNubY;
+        g_stickActive = s_touchState.stickActive;
     } else {
         g_stickActive = false;
+        s_touchState.stickActive = false;
     }
 
     g_androidTouchHeldMask = touchMask;
-    uint8_t combinedHeld = g_androidShowTouchControls ? g_androidTouchHeldMask : (currKHeld | s_joyHeldMask);
+    uint8_t joyHeldMask = s_gamepadState.computeHeldMask();
+    uint8_t combinedHeld = g_androidShowTouchControls ? g_androidTouchHeldMask : (currKHeld | joyHeldMask);
     kDown |= (combinedHeld & ~s_prevCombinedHeld);
     s_prevCombinedHeld = combinedHeld;
 

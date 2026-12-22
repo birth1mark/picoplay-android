@@ -1,0 +1,5 @@
+- Native SDL_GameController support for Bluetooth and USB gamepads (DualShock, DualSense, Xbox, 8BitDo, handhelds)
+- Fixed O/X action button mapping on physical controllers
+- Isolated D-Pad, analog stick, and multi-controller inputs so resting stick jitter never cancels D-Pad presses
+- Prevented virtual thumbstick and O/X touch inputs from triggering accidental virtual mouse clicks in MAX mode
+- Hardened release signing checks for Android App Bundles and APKs

@@ -1,34 +1,19 @@
 #include "doctest.h"
+#include "../platform/android/source/AndroidInputState.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
-
-// Emulated PICO-8 Key Definitions matching hostVmShared.h
-#define P8_KEY_LEFT   (1 << 0)
-#define P8_KEY_RIGHT  (1 << 1)
-#define P8_KEY_UP     (1 << 2)
-#define P8_KEY_DOWN   (1 << 3)
-#define P8_KEY_O      (1 << 4)
-#define P8_KEY_X      (1 << 5)
-#define P8_KEY_PAUSE  (1 << 6)
+#include <vector>
 
 // Helpers matching implementation
 static bool testPointInCircle(int px, int py, int cx, int cy, int radius, int pad) {
-    if (radius <= 0) return false;
-    int dx = px - cx;
-    int dy = py - cy;
-    int maxR = radius + pad;
-    return (dx * dx + dy * dy) <= (maxR * maxR);
+    return AndroidInput::pointInCircle(px, py, cx, cy, radius, pad);
 }
 
-struct TestRect {
-    int x, y, w, h;
-};
+using TestRect = AndroidInput::Rect;
 
 static bool testPointInExpandedRect(int px, int py, const TestRect& r, int pad) {
-    if (r.w <= 0 || r.h <= 0) return false;
-    return (px >= r.x - pad && px <= r.x + r.w + pad &&
-            py >= r.y - pad && py <= r.y + r.h + pad);
+    return AndroidInput::pointInExpandedRect(px, py, r, pad);
 }
 
 // Emulated virtual joystick evaluator
@@ -276,8 +261,11 @@ TEST_CASE("Android Physical Controller & Keyboard Auto-Detect State Machine") {
     showTouchControls = true;
     CHECK(showTouchControls == true);
 
-    // Player presses gamepad button
-    // Event: SDL_JOYBUTTONDOWN
+    // Hot-plugging a device (SDL_CONTROLLERDEVICEADDED / SDL_JOYDEVICEADDED) must NOT hide touch
+    // controls on its own, because Android exposes virtual/sensor devices as joysticks.
+    CHECK(showTouchControls == true);
+
+    // Player presses physical gamepad button (SDL_CONTROLLERBUTTONDOWN / SDL_JOYBUTTONDOWN)
     showTouchControls = false;
     CHECK(showTouchControls == false);
 
@@ -285,14 +273,16 @@ TEST_CASE("Android Physical Controller & Keyboard Auto-Detect State Machine") {
     showTouchControls = true;
     CHECK(showTouchControls == true);
 
-    // Player types on physical keyboard
-    // Event: SDL_KEYDOWN (non-back)
+    // Player types on physical keyboard (SDL_KEYDOWN non-back)
     showTouchControls = false;
     CHECK(showTouchControls == false);
 
-    // Player hot-plugs Bluetooth gamepad
-    // Event: SDL_JOYDEVICEADDED
-    showTouchControls = false;
+    // Player touches screen, then deflects analog stick past threshold (> 20000)
+    showTouchControls = true;
+    int axisVal = 25000;
+    if (std::abs(axisVal) > 20000) {
+        showTouchControls = false;
+    }
     CHECK(showTouchControls == false);
 }
 
@@ -430,4 +420,135 @@ TEST_CASE("Android Portrait Scale Modes - Distinct Useful Steps") {
     // Each mode must have a significant, clearly visible difference (> 50px)
     CHECK(oneToOneW - fitW >= 128);
     CHECK(maxW - oneToOneW >= 56);
+}
+
+TEST_CASE("Android GameController - D-Pad and Left Stick Coexistence & Multi-Button Overlap") {
+    AndroidInput::GamepadState pad;
+    bool pausePressed = false;
+    const int32_t id = 1;
+
+    // Hold D-Pad Left and receive resting analog stick jitter inside deadzone
+    CHECK(pad.onControllerButton(id, AndroidInput::CTRL_BTN_DPAD_LEFT, true, pausePressed) == true);
+    CHECK(pad.onControllerAxis(id, AndroidInput::CTRL_AXIS_LEFTX, 500) == false);
+    CHECK(pad.onControllerAxis(id, AndroidInput::CTRL_AXIS_LEFTX, 0) == false);
+    CHECK(pad.onControllerAxis(id, AndroidInput::CTRL_AXIS_LEFTX, -1200) == false);
+    CHECK((pad.computeHeldMask() & P8_KEY_LEFT) != 0);
+
+    // Deflect stick Right while D-Pad Left is held, then return stick to deadzone:
+    // D-Pad Left must remain active throughout
+    CHECK(pad.onControllerAxis(id, AndroidInput::CTRL_AXIS_LEFTX, 25000) == true);
+    CHECK((pad.computeHeldMask() & (P8_KEY_LEFT | P8_KEY_RIGHT)) == (P8_KEY_LEFT | P8_KEY_RIGHT));
+    pad.onControllerAxis(id, AndroidInput::CTRL_AXIS_LEFTX, 1000);
+    CHECK(pad.computeHeldMask() == P8_KEY_LEFT);
+
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_DPAD_LEFT, false, pausePressed);
+    CHECK(pad.computeHeldMask() == 0);
+
+    // Face buttons: A/X -> O, B/Y -> X; releasing X while holding A keeps O held
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_A, true, pausePressed);
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_X, true, pausePressed);
+    CHECK(pad.computeHeldMask() == P8_KEY_O);
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_X, false, pausePressed);
+    CHECK(pad.computeHeldMask() == P8_KEY_O);
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_A, false, pausePressed);
+    CHECK(pad.computeHeldMask() == 0);
+
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_B, true, pausePressed);
+    CHECK(pad.computeHeldMask() == P8_KEY_X);
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_B, false, pausePressed);
+    pad.onControllerButton(id, AndroidInput::CTRL_BTN_Y, true, pausePressed);
+    CHECK(pad.computeHeldMask() == P8_KEY_X);
+
+    // Disconnecting the controller clears all controller masks
+    pad.removeController(id);
+    CHECK(pad.computeHeldMask() == 0);
+
+    // Raw joystick fallback: buttons 0/2 -> O, 1/3 -> X; hat survives axis deadzone jitter
+    const int32_t rawId = 2;
+    pad.onRawButton(rawId, 0, true, pausePressed);
+    CHECK(pad.computeHeldMask() == P8_KEY_O);
+    pad.onRawButton(rawId, 0, false, pausePressed);
+    pad.onRawButton(rawId, 1, true, pausePressed);
+    CHECK(pad.computeHeldMask() == P8_KEY_X);
+    pad.onRawButton(rawId, 1, false, pausePressed);
+
+    pad.onRawHat(rawId, P8_KEY_UP);
+    pad.onRawAxis(rawId, AndroidInput::CTRL_AXIS_LEFTY, 400);
+    CHECK(pad.computeHeldMask() == P8_KEY_UP);
+    CHECK(pausePressed == false);
+}
+
+TEST_CASE("Android GameController - Multiple Controllers Isolation") {
+    AndroidInput::GamepadState pad;
+    bool pausePressed = false;
+    const int32_t pad1 = 10;
+    const int32_t pad2 = 20;
+
+    // Pad 1 holds D-Pad Left; Pad 2 sends resting stick jitter inside deadzone
+    pad.onControllerButton(pad1, AndroidInput::CTRL_BTN_DPAD_LEFT, true, pausePressed);
+    pad.onControllerAxis(pad2, AndroidInput::CTRL_AXIS_LEFTX, 500);
+    pad.onControllerAxis(pad2, AndroidInput::CTRL_AXIS_LEFTX, 0);
+    pad.onControllerAxis(pad2, AndroidInput::CTRL_AXIS_LEFTX, -1200);
+    CHECK((pad.computeHeldMask() & P8_KEY_LEFT) != 0);
+
+    // Both pads hold A; Pad 2 releases A -> P8_KEY_O stays active via Pad 1
+    pad.onControllerButton(pad1, AndroidInput::CTRL_BTN_A, true, pausePressed);
+    pad.onControllerButton(pad2, AndroidInput::CTRL_BTN_A, true, pausePressed);
+    CHECK((pad.computeHeldMask() & P8_KEY_O) != 0);
+    pad.onControllerButton(pad2, AndroidInput::CTRL_BTN_A, false, pausePressed);
+    CHECK(pad.computeHeldMask() == (P8_KEY_LEFT | P8_KEY_O));
+
+    // Disconnecting Pad 2 does not clear Pad 1 inputs
+    pad.removeController(pad2);
+    CHECK(pad.computeHeldMask() == (P8_KEY_LEFT | P8_KEY_O));
+
+    // Touch screen down (clearAll) resets every controller
+    pad.clearAll();
+    CHECK(pad.computeHeldMask() == 0);
+}
+
+TEST_CASE("Android Touch - Controls Consumed Do Not Leak to Virtual Mouse") {
+    AndroidInput::TouchLayout layout;
+    layout.windowWidth = 1080;
+    layout.destR = {0, 200, 1080, 1080}; // MAX mode reaching into control area
+    layout.stickDefaultBaseX = 270;
+    layout.stickDefaultBaseY = 1350;
+    layout.stickRadius = 100;
+    layout.btnOCenterX = 780;
+    layout.btnOCenterY = 1290;
+    layout.btnORadius = 50;
+    layout.btnXCenterX = 920;
+    layout.btnXCenterY = 1250;
+    layout.btnXRadius = 50;
+
+    AndroidInput::TouchFrameState state;
+
+    // 1. Finger starts on stick, then drags into DestR and past 50% width near O button:
+    // must register RIGHT only, never trigger O or virtual mouse click.
+    std::map<int64_t, AndroidInput::TouchFinger> fingers = {{1, {270, 1350}}};
+    auto res = AndroidInput::evaluateTouchFrame(fingers, layout, state);
+    CHECK(state.stickTracked == true);
+    CHECK(res.mouseBtnState == 0);
+
+    fingers = {{1, {780, 1270}}};
+    res = AndroidInput::evaluateTouchFrame(fingers, layout, state);
+    CHECK((res.touchMask & P8_KEY_RIGHT) != 0);
+    CHECK((res.touchMask & P8_KEY_O) == 0);
+    CHECK(res.mouseBtnState == 0);
+
+    // 2. Finger taps O button whose expanded pad overlaps DestR (y = 1245 < 1280):
+    // must register O without clicking the virtual mouse.
+    state = AndroidInput::TouchFrameState{};
+    fingers = {{2, {780, 1245}}};
+    res = AndroidInput::evaluateTouchFrame(fingers, layout, state);
+    CHECK(res.touchMask == P8_KEY_O);
+    CHECK(res.mouseBtnState == 0);
+
+    // 3. Second finger directly inside DestR while stick is held: triggers virtual mouse.
+    fingers = {{1, {270, 1270}}, {3, {540, 740}}};
+    res = AndroidInput::evaluateTouchFrame(fingers, layout, state);
+    CHECK((res.touchMask & P8_KEY_UP) != 0);
+    CHECK(res.mouseBtnState == 1);
+    CHECK(res.mouseX == 64);
+    CHECK(res.mouseY == 64);
 }
